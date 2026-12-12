@@ -1,0 +1,20 @@
+# Downloads, history, and machine-specific settings
+/data/
+*.part
+*.log
+.env
+.env.*
+cookies.txt
+
+# Bundled interpreters and architecture-specific backups
+/runtime/
+/runtime-*/
+
+# Local development
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.idea/
+.vscode/
