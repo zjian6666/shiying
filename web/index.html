@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="description" content="拾影：在本机解析和批量下载 YouTube 及其他网站的公开视频。">
+  <meta name="session-token" content="__SESSION_TOKEN__">
+  <title>拾影 · 批量视频下载</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 3 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 1)"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="17" cy="16" rx="3" ry="3"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="5" rx="1.5"/><path d="M7 5H4v16h16V5h-3M8 12h8m-8 4h6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 13h8m-8 4h6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V4h6l3 3h9v13H3ZM3 10h18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 3h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+</svg>
+
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="拾影首页"><img src="/assets/mark.svg" width="32" height="32" alt=""><span>拾影</span><span class="brand-en">shiying</span></a>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-button active" data-view="queue" aria-current="page">批量下载</button>
+      <button class="nav-button" data-view="history">下载记录</button>
+    </nav>
+    <button id="help-button" class="text-button help-button"><svg class="icon"><use href="#i-help"/></svg><span>使用帮助</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="page-title"><div><h1 id="page-heading">批量下载</h1><p id="page-description">好内容，留一份。粘贴链接，剩下的交给拾影。</p></div><div id="engine-state" class="engine-state"><span class="status-dot"></span><span>正在连接下载引擎</span></div></div>
+
+  <section id="composer" class="composer" aria-label="新建批量下载">
+    <div class="link-editor">
+      <div class="section-heading"><label for="links">添加视频链接</label><span id="link-count" class="count">0 / 50</span></div>
+      <p class="field-description" id="links-hint">每行一个链接，也可以直接导入 TXT 文件。</p>
+      <div class="textarea-wrap"><textarea id="links" spellcheck="false" aria-describedby="links-hint form-error" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…&#10;&#10;在这里粘贴你想收藏的视频链接"></textarea></div>
+      <div class="editor-toolbar">
+        <div class="toolbar-group"><button id="paste-button" class="text-button"><svg class="icon"><use href="#i-paste"/></svg>粘贴链接</button><button id="import-button" class="text-button"><svg class="icon"><use href="#i-file"/></svg>导入 TXT</button><input id="import-file" type="file" accept=".txt,text/plain" hidden></div>
+        <button id="clear-input" class="text-button subtle">清空</button>
+      </div>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="supported"><svg class="youtube-icon" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="5"/><path d="m10 5 6 4-6 4Z"/></svg><span>YouTube</span><span class="separator">/</span><span>哔哩哔哩</span><span class="separator">/</span><span>Vimeo 及更多网站</span></div>
+    </div>
+    <div class="download-options">
+      <h2>下载选项</h2>
+      <fieldset><legend>保存内容</legend><div class="mode-control"><label><input type="radio" name="mode" value="video" checked><span><svg class="icon"><use href="#i-video"/></svg>视频</span></label><label><input type="radio" name="mode" value="audio"><span><svg class="icon"><use href="#i-audio"/></svg>仅音频</span></label></div></fieldset>
+      <div id="video-options" class="option-row"><div class="field"><label for="quality">视频清晰度</label><div class="select-wrap"><select id="quality"><option value="best">最佳可用</option value="2160">4K · 2160p</option><option value="1440">2K · 1440p</option><option value="1080" selected>全高清 · 1080p</option><option value="720">高清 · 720p</option><option value="480">标清 · 480p</option></select><svg class="icon"><use href="#i-chevron"/></svg></div></div><div class="field"><label for="container">文件格式</label><div class="select-wrap"><select id="container"><option value="mp4">MP4</option><option value="original">原始封装</option></select><svg class="icon"><use href="#i-chevron"/></svg></div></div></div>
+      <p id="audio-description" class="audio-description" hidden>保存为 MP3 · 192 kbps<br><span>从视频中提取音轨，适合离线收听。</span></p>
+      <p class="quality-note" id="quality-note">画质不超过所选上限，以原视频可用格式为准。</p>
+      <div class="save-location"><svg class="icon"><use href="#i-folder"/></svg><div><span>保存到本机</span><small>下载文件会自动保留在工具的 downloads 文件夹</small></div><button id="open-folder" class="text-button">打开</button></div>
+      <div class="submit-actions"><button id="submit-button" class="primary-button"><svg class="icon"><use href="#i-download"/></svg><span>开始批量下载</span></button><button id="parse-button" class="secondary-button">仅解析</button></div>
+      <p class="local-note">文件在本机处理，无需上传视频。</p>
+      <details class="network-options"><summary>网络与提速设置</summary><label for="proxy">代理地址（可选）</label><input id="proxy" type="url" placeholder="http://127.0.0.1:7890" autocomplete="off" spellcheck="false"><p>留空时使用系统代理；仅填写你已配置的代理地址。</p><label for="connections">分片连接数</label><div class="select-wrap"><select id="connections" aria-describedby="connections-hint"><option value="1">1 路 · 稳健</option><option value="4">4 路 · 平衡</option><option value="8" selected>8 路 · 提速</option></select><svg class="icon"><use href="#i-chevron"/></svg></div><p id="connections-hint">适用于分片视频。代理不稳时可试 4 路或 1 路；实际速度取决于线路和视频源。</p></details>
+    </div>
+  </section>
+
+  <section class="queue-section" aria-label="下载任务">
+    <div class="queue-heading"><div class="queue-title"><h2 id="queue-heading">下载队列</h2><span id="queue-total" class="queue-total">0 个任务</span></div><div class="queue-actions"><button id="start-ready" class="text-button" hidden>下载全部已解析</button><button id="retry-all" class="text-button" hidden><svg class="icon"><use href="#i-retry"/></svg>重试失败任务</button><button id="clear-history" class="text-button subtle">清除已结束记录</button></div></div>
+    <div class="queue-toolbar"><div class="filter-tabs" role="tablist" aria-label="按任务状态筛选"><button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">全部 <span>0</span></button><button class="filter-tab" data-filter="active" role="tab" aria-selected="false">进行中 <span>0</span></button><button class="filter-tab" data-filter="completed" role="tab" aria-selected="false">已完成 <span>0</span></button><button class="filter-tab" data-filter="failed" role="tab" aria-selected="false">未完成 <span>0</span></button></div><span class="concurrency">同时下载 2 个视频</span></div>
+    <div id="queue-content" class="queue-content">
+      <div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 64 56" aria-hidden="true"><rect x="7" y="7" width="42" height="32" rx="5"/><path d="m24 17 10 6-10 6Z"/><path d="M16 46h34a7 7 0 0 0 7-7V20"/><circle cx="48" cy="38" r="11"/><path d="M48 32v12m-5-5 5 5 5-5"/></svg></div><h3>你的下一份收藏，从一个链接开始</h3><p>添加视频链接后，下载进度和文件会出现在这里。</p><button id="focus-input" class="text-button">添加第一个链接</button></div>
+    </div>
+    <div id="connection-error" class="connection-error" role="status" hidden>与本机服务的连接已断开。请保持启动窗口打开，恢复后页面会自动重新连接。</div>
+  </section>
+
+  <footer><span>拾起片刻，留住灵感。</span><span>请仅下载你拥有权利或已获授权的内容。</span><a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener noreferrer">Powered by yt-dlp</a></footer>
+</main>
+
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-heading"><h2 id="help-title">使用拾影</h2><button class="icon-button" id="close-help" aria-label="关闭帮助"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="help-content"><h3>一次下载多个视频</h3><p>每行粘贴一个视频详情页链接，最多 50 条。选择格式后点击“开始批量下载”。重复链接会自动合并。</p><h3>先确认，再下载</h3><p>选择“仅解析”可先查看视频标题、封面和时长。确认后可单独下载，或点击“下载全部已解析”。</p><h3>文件在哪里？</h3><p>下载完成后，文件已经保存在本机的 downloads 文件夹。点击“打开”可在访达中查看；点击每条任务的“保存文件”也可通过浏览器另存一份。</p><h3>链接解析失败怎么办？</h3><p>先确认本机网络可以播放原视频，再重试。如已配置本机代理，可展开“网络与提速设置”填入对应地址，重新提交链接。网站可能要求登录、限制地区或暂时拦截下载；本工具不支持 DRM、直播录制和播放列表展开。</p><h3>清晰度与音频</h3><p>清晰度是下载上限，较低画质的视频不会被放大。音频会转换为 MP3（192 kbps），不会提升原始音质。两个任务同时运行，其他链接依次排队。</p><h3>记录与停止</h3><p>下载记录会在重启后保留。“清除已结束记录”只移除列表记录，不删除本机视频。关闭启动窗口即可停止服务和未完成任务。</p><h3>保持解析引擎更新</h3><p>视频网站会改变解析规则。如大量链接失败，可双击工具目录中的“更新下载引擎.command”，完成后重新启动。</p></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
