@@ -1,0 +1,32 @@
+拾影 Shiying 2.0.0
+第三方组件与许可 / Third-party components and notices
+
+拾影使用独立的本地进程运行 Python、Node.js 和 FFmpeg。各组件保留原作者版权及许可。打开应用包的 Contents/Resources/app 或 Windows 文件夹中的 app 可查看组件与许可。
+Shiying invokes Python, Node.js and FFmpeg locally. Third-party materials retain their respective copyright and license terms. The app folder is under Contents/Resources on macOS and alongside Shiying.exe on Windows.
+
+Python
+https://www.python.org/ and https://github.com/astral-sh/python-build-standalone
+The Python license is in the interpreter's LICENSE.txt or lib/python3.12/LICENSE.txt.
+
+Node.js
+https://nodejs.org/dist/v24.24.0/
+The Node.js distribution's LICENSE is included in runtime/node/LICENSE.
+
+yt-dlp and yt-dlp-ejs
+https://github.com/yt-dlp/yt-dlp
+https://github.com/yt-dlp/ejs
+The Python packages, their distribution metadata and licenses are under site-packages. This includes requests, urllib3, PySocks, charset-normalizer, idna, certifi, Brotli, mutagen, pycryptodomex, websockets, curl_cffi, cffi, pycparser and imageio-ffmpeg.
+
+FFmpeg
+https://ffmpeg.org/ and https://ffmpeg.org/releases/
+Bundled as an unmodified executable from https://pypi.org/project/imageio-ffmpeg/0.8.2/
+Upstream binary selection and build references are at https://github.com/imageio/imageio-ffmpeg/tree/v0.8.2
+Run the bundled executable with -version, -buildconf and -L to view its exact build configuration and license.
+The GPL license texts are included under licenses. FFmpeg is provided without warranty.
+
+Microsoft Edge WebView2 Loader (Windows only)
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4443.33
+License and notices are under licenses. The Edge WebView2 Runtime itself is supplied separately by Microsoft.
+
+Manrope
+The font and its OFL license are under web/assets.
