@@ -18,3 +18,10 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Desktop packages and local test artifacts
+/build/
+/dist/
+/.cache/
+/.pytest_cache/
+*.spec

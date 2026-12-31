@@ -4,26 +4,27 @@ from pathlib import Path
 import json
 import os
 import socket
-import subprocess
 import sys
 import threading
 import urllib.request
+import webbrowser
 
 ROOT = Path(__file__).resolve().parent
 os.environ["PATH"] = str(ROOT / "runtime/node/bin") + os.pathsep + os.environ.get("PATH", "")
 
 
 def open_browser(url):
-    subprocess.Popen(["open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    webbrowser.open(url)
 
 
 def main():
+    local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for port in range(8765, 8786):
         url = f"http://127.0.0.1:{port}"
         try:
-            with urllib.request.urlopen(url + "/api/status", timeout=.4) as r:
+            with local.open(url + "/api/status", timeout=.4) as r:
                 info = json.load(r)
-            if info.get("app") == "shiying":
+            if info.get("app") == "shiying" and info.get("version", "").startswith("2.") and not info.get("desktop"):
                 print("拾影已经运行，正在打开页面。")
                 open_browser(url)
                 return

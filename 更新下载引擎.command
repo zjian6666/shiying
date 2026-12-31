@@ -13,7 +13,7 @@ fi
 print '请先关闭正在运行的拾影启动窗口。'
 read '?确认服务已关闭后，按回车联网更新下载引擎…'
 "$python_bin" -m ensurepip --upgrade
-if ! "$python_bin" -m pip install --upgrade 'yt-dlp[default]' imageio-ffmpeg; then
+if ! "$python_bin" -m pip install --upgrade 'yt-dlp[default,curl-cffi]' imageio-ffmpeg 'requests[socks]'; then
   print '更新失败，请检查上方提示。'
   read '?按回车关闭此窗口…'
   exit 1
